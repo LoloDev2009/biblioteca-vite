@@ -54,3 +54,13 @@ select
   (select count(*) from libros where paginas is null)  as libros_sin_paginas,
   (select count(*) from perfiles)                      as perfiles,
   (select count(*) from lecturas)                      as lecturas;
+
+-- 8) Permisos (GRANT) sobre las tablas del tracker y las que ya existen.
+--    Sirve para confirmar que `authenticated` puede operar y que `anon` no.
+select table_name, grantee, string_agg(privilege_type, ', ' order by privilege_type) as permisos
+from information_schema.role_table_grants
+where table_schema = 'public'
+  and table_name in ('libros', 'lecturas', 'perfiles', 'sesiones_lectura', 'objetivos_lectura')
+  and grantee in ('anon', 'authenticated', 'service_role')
+group by table_name, grantee
+order by table_name, grantee;
