@@ -73,6 +73,18 @@ const TEMAS = [
       'Un libro que estás leyendo aparece como \"Leyendo\" en el catálogo y recién cuenta como leído cuando lo terminás.',
   },
   {
+    icono: '📱',
+    titulo: 'Instalar en el iPhone (como una app)',
+    texto:
+      'Abrí Mi Biblioteca en Safari, tocá Compartir (el cuadrado con la flecha) y elegí \"Agregar a inicio\", dejando ' +
+      'activada la opción \"Abrir como app\". Desde ese ícono se abre a pantalla completa, sin la barra del navegador. ' +
+      'Ojo: la app instalada guarda sus datos aparte de Safari, así que la primera vez tenés que iniciar sesión de nuevo, ' +
+      'con tu contraseña (los enlaces que llegan por mail se abren en Safari y no entran a la app). Sin conexión la app ' +
+      'abre, pero tu catálogo necesita internet. El cronómetro de lectura sigue funcionando si lo iniciaste con conexión: ' +
+      'si al terminar no hay internet, la sesión queda guardada en el celular y la enviás con \"Reintentar\" cuando vuelva. ' +
+      'Cuando haya una versión nueva te lo avisamos abajo, con un botón para actualizar.',
+  },
+  {
     icono: '🔍',
     titulo: 'Buscar y filtrar',
     texto:

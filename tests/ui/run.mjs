@@ -33,6 +33,7 @@ const plugin = {
       if (!/^\.{1,2}\//.test(args.path)) return null
       return { path: args.path.replace(/^.*\//, '').replace(/\.js$/, ''), namespace: 'mock' }
     })
+    b.onResolve({ filter: /^virtual:pwa-register$/ }, () => ({ path: path.join(mocks, 'pwa-register.js') }))
     b.onResolve({ filter: /context\/AuthContext(\.jsx)?$/ }, () => ({ path: path.join(mocks, 'AuthContext.jsx') }))
     b.onLoad({ filter: /.*/, namespace: 'mock' }, (args) => {
       const nombre = args.path

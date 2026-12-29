@@ -115,6 +115,14 @@ lo reactivás y está todo como lo dejó.
   etc.), solo métricas agregadas (cantidad de libros) y el mail de cada
   usuario — pensado para administrar cuentas, no para curiosear datos ajenos.
 
+## Instalar como app en el iPhone (PWA)
+
+La app se puede instalar en la pantalla de inicio sin cuenta de Apple Developer ni App Store: en Safari, **Compartir → «Agregar a inicio»**
+(en iOS 26 dejá activado «Abrir como app»). Abre a pantalla completa, arranca más rápido y la app abre aunque no haya conexión (los datos
+sí necesitan internet). Lo más importante: la app instalada guarda su sesión aparte de Safari, así que se inicia sesión de nuevo **con
+contraseña** (el enlace por mail se abriría en Safari). Hosting en Vercel (ya incluye `vercel.json` con las rutas y los encabezados), qué probar en el iPhone,
+cómo se actualiza y cómo desactivarla: **`docs/pwa/GUIA-PWA.md`**. Compilar requiere **Node 20 o superior**.
+
 ## Reading Tracker (seguimiento de lecturas)
 
 Módulo para llevar el seguimiento de lo que se está leyendo: estados *por leer / leyendo / terminado*, sesiones de lectura
@@ -143,7 +151,7 @@ Instalación desde cero: `schema.sql` ya incluye todo esto.
 
 ### Pruebas
 ```bash
-npm test                                         # cálculos, validaciones y cronómetro (sin dependencias extra)
+npm test                                         # cálculos, validaciones, cronómetro y construcción de la PWA (sin dependencias extra)
 npm install --no-save jsdom && npm run test:ui   # interfaz, en un DOM simulado
 ```
 Las pruebas de base de datos (`docs/reading-tracker/pruebas-sql/`) y de la capa de datos (`tests/api/`) necesitan un Postgres

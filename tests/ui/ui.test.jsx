@@ -9,6 +9,9 @@ import DetalleLectura from '../../src/pages/DetalleLectura.jsx'
 import App from '../../src/App.jsx'
 import LecturasLibro from '../../src/components/LecturasLibro.jsx'
 import Delta from '../../src/components/tracker/Delta.jsx'
+import AvisosPWA from '../../src/components/AvisosPWA.jsx'
+import Login from '../../src/pages/Login.jsx'
+import { iniciarPWA } from '../../src/pwa/registro.js'
 import { formatearDuracion } from '../../src/lib/trackerFormato.js'
 import { hoy, llamadas, reiniciar, falla, perfiles as perfilesDb, lecturas as lecturasDb } from './mocks/db.js'
 import { sumarDias } from '../../src/lib/fechas.js'
@@ -607,4 +610,77 @@ test('Comparación entre períodos: la variación de tiempo se muestra en horas 
   assert.match(t, /▲ \+3/)
   assert.match(t, /▼ 50 %/)
   assert.match(t, /= igual que antes/)
+})
+
+// =========================================================================
+// PWA (instalar en el iPhone): avisos y pantalla de ingreso
+// =========================================================================
+const UA_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
+const UA_INSTAGRAM = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0.0'
+const UA_ORIGINAL = navigator.userAgent
+function simular({ ua = UA_ORIGINAL, standalone } = {}) {
+  Object.defineProperty(navigator, 'userAgent', { value: ua, configurable: true })
+  if (standalone === undefined) delete navigator.standalone
+  else navigator.standalone = standalone
+}
+test.afterEach(() => simular())
+
+test('PWA: fuera de iPhone/iPad no aparece ningún aviso de instalación', async () => {
+  await montar2('/x', <AvisosPWA />)
+  assert.equal(txt().trim(), '')
+})
+
+test('PWA: en iPhone sin instalar explica cómo agregarla a inicio; se puede ocultar y no vuelve', async () => {
+  simular({ ua: UA_IPHONE })
+  await montar2('/x', <AvisosPWA />)
+  assert.match(txt(), /Compartir/)
+  assert.match(txt(), /Agregar a inicio/)
+  await click(boton('Entendido'))
+  assert.equal(txt().trim(), '')
+  assert.equal(localStorage.getItem('biblioteca:pwa-aviso-instalar-oculto'), '1')
+  await desmontar()
+  await montar2('/x', <AvisosPWA />) // "recarga": sigue oculto
+  assert.equal(txt().trim(), '')
+})
+
+test('PWA: si ya está instalada, o se abre desde el navegador de Instagram, no molesta', async () => {
+  simular({ ua: UA_IPHONE, standalone: true })
+  await montar2('/x', <AvisosPWA />)
+  assert.equal(txt().trim(), '')
+  await desmontar()
+  simular({ ua: UA_INSTAGRAM })
+  await montar2('/x', <AvisosPWA />)
+  assert.equal(txt().trim(), '')
+})
+
+test('Ingreso con la app instalada: el enlace por mail se desactiva y explica por qué (con contraseña sí se puede)', async () => {
+  simular({ ua: UA_IPHONE, standalone: true })
+  await montar2('/x', <Login />)
+  await click(boton('Iniciar sesión'))
+  await click(boton('enlace')) // «¿Preferís un enlace por mail?» (camino alternativo)
+  assert.match(txt(), /el enlace del mail se abre en Safari/)
+  assert.equal(boton('Enviarme el enlace').disabled, true)
+  // volviendo a la contraseña, el formulario funciona normal
+  await click(boton('Iniciar sesión'))
+  assert.equal(document.querySelector('input[type="password"]')?.disabled, false)
+})
+
+test('Ingreso desde el navegador: el enlace por mail sigue funcionando como siempre', async () => {
+  await montar2('/x', <Login />)
+  await click(boton('Iniciar sesión'))
+  await click(boton('enlace'))
+  assert.doesNotMatch(txt(), /se abre en Safari/)
+  assert.equal(boton('Enviarme el enlace').disabled, false)
+})
+
+test('PWA: avisa cuando hay una versión nueva y la aplica SOLO cuando se toca «Actualizar»', async () => {
+  iniciarPWA() // registra el service worker (mock) y escucha el aviso de versión nueva
+  await montar2('/x', <AvisosPWA />)
+  assert.equal(txt().trim(), '', 'sin versión nueva no se muestra nada')
+  await act(async () => globalThis.__pwa.onNeedRefresh()) // el service worker nuevo ya está descargado
+  assert.match(txt(), /Hay una versión nueva/)
+  assert.equal(globalThis.__pwaActualizo, undefined, 'no se aplica sola')
+  await click(boton('Actualizar'))
+  assert.equal(globalThis.__pwaActualizo, true, 'ahora sí: activa la nueva versión y recarga')
+  assert.match(txt(), /Actualizando/)
 })

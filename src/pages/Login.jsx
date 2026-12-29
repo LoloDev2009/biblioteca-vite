@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { enviarMagicLink, registrarseConPassword, iniciarSesionConPassword } from '../lib/auth'
+import { esAppInstalada, leerEntorno } from '../lib/plataforma.js'
 
 // Estados de la pantalla: 'elegir' es la decisión inicial (¿ya tenés cuenta
 // o querés crear una?). El resto son las tres formas de autenticarse.
@@ -13,6 +14,9 @@ export default function Login() {
   const [cargando, setCargando] = useState(false)
   const [mensaje, setMensaje] = useState(null)
   const [error, setError] = useState(null)
+  // En el iPhone, la app instalada guarda sus datos aparte de Safari: el enlace del mail se abre en
+  // Safari y la sesión quedaría ahí, no en la app. Con contraseña no hay problema.
+  const appInstalada = esAppInstalada(leerEntorno())
 
   function irA(nuevaVista) {
     setVista(nuevaVista)
@@ -201,6 +205,12 @@ export default function Login() {
             <p className="subtitulo-login subtitulo-chico">
               Te mandamos un enlace a tu email para entrar sin necesidad de contraseña.
             </p>
+            {appInstalada && (
+              <p className="mensaje-login error">
+                Estás usando la app instalada: el enlace del mail se abre en Safari y no inicia sesión acá. Entrá con tu
+                contraseña.
+              </p>
+            )}
             <label>
               Email
               <input
@@ -212,7 +222,7 @@ export default function Login() {
                 disabled={cargando}
               />
             </label>
-            <button type="submit" disabled={cargando}>
+            <button type="submit" disabled={cargando || appInstalada}>
               {cargando ? 'Enviando...' : 'Enviarme el enlace'}
             </button>
             <p className="opcion-secundaria-login">

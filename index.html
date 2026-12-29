@@ -9,7 +9,17 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>" />
+    <meta name="theme-color" content="#2f5d62" />
+    <meta name="description" content="Tu biblioteca personal: catálogo, préstamos y seguimiento de lecturas." />
+    <!-- PWA / iPhone: el manifest lo agrega el build. iOS 26 abre como app todo lo que se agrega a inicio;
+         las versiones anteriores necesitan estas etiquetas. La barra de estado queda "default" (clara,
+         sin superponerse al contenido). -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Biblioteca" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Mi Biblioteca</title>
   </head>
   <body>
