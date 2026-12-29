@@ -164,7 +164,7 @@ export default function Perfiles() {
         titulo="Eliminar perfil"
         descripcion={
           perfilAEliminar
-            ? `¿Eliminar a "${perfilAEliminar.nombre}"? Se van a borrar también las lecturas que tenga marcadas (con su puntuación y reseña propia).`
+            ? `¿Eliminar a "${perfilAEliminar.nombre}"? Se van a borrar también las lecturas que tenga marcadas, con sus sesiones del Reading Tracker, su objetivo diario, su puntuación y su reseña.`
             : ''
         }
         textoConfirmar="Eliminar"

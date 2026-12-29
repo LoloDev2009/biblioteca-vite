@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Routes, Route, NavLink } from 'react-router-dom'
 import Catalogo from './pages/Catalogo.jsx'
 import DetalleLibro from './pages/DetalleLibro.jsx'
@@ -14,7 +14,13 @@ import Ayuda from './pages/Ayuda.jsx'
 import Login from './pages/Login.jsx'
 import Admin from './pages/Admin.jsx'
 import ToastHost from './components/ToastHost.jsx'
+import IndicadorCronometro from './components/tracker/IndicadorCronometro.jsx'
+import { LoadingPagina } from './components/Loading.jsx'
 import { useAuth } from './context/AuthContext.jsx'
+
+// El Reading Tracker se descarga recién cuando se abre (no engorda la carga inicial).
+const ReadingTracker = lazy(() => import('./pages/ReadingTracker.jsx'))
+const DetalleLectura = lazy(() => import('./pages/DetalleLectura.jsx'))
 
 const ENLACES_NAV = [
   { to: '/', label: 'Catálogo', end: true },
@@ -23,6 +29,7 @@ const ENLACES_NAV = [
   { to: '/wishlist', label: 'Wishlist' },
   { to: '/prestamos', label: 'Préstamos' },
   { to: '/estadisticas', label: 'Estadísticas' },
+  { to: '/lecturas', label: 'Reading Tracker' },
   { to: '/perfiles', label: 'Perfiles' },
   { to: '/agregar', label: 'Agregar libro' },
   { to: '/ayuda', label: 'Ayuda' },
@@ -74,6 +81,7 @@ export default function App() {
           {enlaces.map((enlace) => (
             <NavLink key={enlace.to} to={enlace.to} end={enlace.end}>
               {enlace.label}
+              {enlace.to === '/lecturas' && <IndicadorCronometro />}
             </NavLink>
           ))}
         </nav>
@@ -85,6 +93,7 @@ export default function App() {
       </aside>
 
       <main className="content">
+        <Suspense fallback={<LoadingPagina />}>
         <Routes>
           <Route path="/" element={<Catalogo />} />
           <Route path="/libro/:id" element={<DetalleLibro />} />
@@ -95,10 +104,13 @@ export default function App() {
           <Route path="/sagas" element={<Sagas />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/estadisticas" element={<Estadisticas />} />
+          <Route path="/lecturas" element={<ReadingTracker />} />
+          <Route path="/lecturas/:id" element={<DetalleLectura />} />
           <Route path="/perfiles" element={<Perfiles />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/admin" element={<Admin />} />
         </Routes>
+        </Suspense>
       </main>
 
       <ToastHost />

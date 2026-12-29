@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { traerTodo } from './paginar.js'
 import { variantesIsbn } from './isbn'
 
 const COLUMNAS_ORDEN = ['titulo', 'autor', 'anio_publicacion', 'creado_en']
@@ -154,10 +155,11 @@ export async function obtenerEstadisticas() {
   const { data: libros, error } = await supabase.from('libros').select('*')
   if (error) throw error
 
-  const { data: lecturas, error: errorLecturas } = await supabase
-    .from('lecturas')
-    .select('libro_id, puntuacion')
-  if (errorLecturas) throw errorLecturas
+  // Solo cuentan las lecturas TERMINADAS: una lectura en curso o agendada
+  // (Reading Tracker) no es un libro leído. Se pagina por el tope de 1000 filas.
+  const lecturas = await traerTodo(() =>
+    supabase.from('lecturas').select('libro_id, puntuacion').eq('estado', 'terminado').order('id')
+  )
 
   const { count: enWishlist } = await supabase
     .from('wishlist')

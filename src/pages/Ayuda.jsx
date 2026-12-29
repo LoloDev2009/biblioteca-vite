@@ -63,6 +63,16 @@ const TEMAS = [
       'leídas, y los géneros/autores más frecuentes en tu biblioteca.',
   },
   {
+    icono: '⏱',
+    titulo: 'Reading Tracker (seguimiento de lecturas)',
+    texto:
+      'Desde \"Reading Tracker\" en el menú llevás el seguimiento de lo que estás leyendo: elegís un libro ' +
+      '(o tocás \"Empezar a leer\" en el menú ⋯ de cualquier libro del catálogo), y vas registrando tus sesiones ' +
+      'de lectura a mano o con el cronómetro, que podés pausar y que no se pierde si recargás la página. ' +
+      'Cada perfil tiene su propio progreso, sus estadísticas, su calendario de lectura y su objetivo diario de minutos. ' +
+      'Un libro que estás leyendo aparece como \"Leyendo\" en el catálogo y recién cuenta como leído cuando lo terminás.',
+  },
+  {
     icono: '🔍',
     titulo: 'Buscar y filtrar',
     texto:
