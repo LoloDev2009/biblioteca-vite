@@ -3,12 +3,18 @@ import { Link, useNavigate } from 'react-router-dom'
 import { listarLibros, listarValoresFiltro, actualizarLibro, eliminarLibro } from '../lib/libros'
 import { listarPrestamosActivosPorLibro, prestarLibro } from '../lib/prestamos'
 import { listarPerfiles } from '../lib/perfiles'
-import { listarLecturasPorLibro, marcarLeidoPor, quitarLecturaDe } from '../lib/lecturas'
+import { listarLecturasPorLibroConEstado, marcarLeidoPor, quitarLecturaDe } from '../lib/lecturas'
+import { contarSesionesDeLectura } from '../lib/seguimiento'
+import { almacenLocal } from '../lib/almacenamiento.js'
+import { CLAVE_PERFIL_TRACKER, elegirPerfilInicial } from '../lib/perfilTracker.js'
+import { fechaLocalISO } from '../lib/fechas.js'
 import { toast } from '../lib/toast'
 import ModalConfirmacion from '../components/ModalConfirmacion.jsx'
 import ModalInput from '../components/ModalInput.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import ErrorState from '../components/ErrorState.jsx'
+import ModalEmpezarLectura from '../components/tracker/ModalEmpezarLectura.jsx'
+import '../tracker.css'
 
 const OPCIONES_ORDEN = [
   { valor: 'titulo-asc', etiqueta: 'Título (A-Z)', ordenPor: 'titulo', ordenAsc: true },
@@ -35,7 +41,12 @@ export default function Catalogo() {
   const navigate = useNavigate()
   const [libros, setLibros] = useState([])
   const [prestamosPorLibro, setPrestamosPorLibro] = useState({})
-  const [mapaLecturas, setMapaLecturas] = useState({})
+  const [mapaLecturas, setMapaLecturas] = useState({}) // libro -> perfiles que lo TERMINARON
+  const [mapaLeyendo, setMapaLeyendo] = useState({}) // libro -> perfiles que lo están leyendo ahora
+  const [filasLecturas, setFilasLecturas] = useState([])
+  const [libroAEmpezar, setLibroAEmpezar] = useState(null)
+  const [quitarLectura, setQuitarLectura] = useState(null) // { libro, perfil, sesiones }
+  const [quitandoLectura, setQuitandoLectura] = useState(false)
   const [perfiles, setPerfiles] = useState([])
   const [leidoPor, setLeidoPor] = useState('')
   const [opciones, setOpciones] = useState({ generos: [], autores: [], sagas: [], idiomas: [], estantes: [] })
@@ -45,7 +56,7 @@ export default function Catalogo() {
   const [saga, setSaga] = useState('')
   const [idioma, setIdioma] = useState('')
   const [estante, setEstante] = useState('')
-  const [estadoLectura, setEstadoLectura] = useState('todos') // todos | leidos | sinLeer
+  const [estadoLectura, setEstadoLectura] = useState('todos') // todos | leidos | sinLeer | leyendo
   const [estadoPrestamo, setEstadoPrestamo] = useState('todos') // todos | disponibles | prestados
   const [soloFavoritos, setSoloFavoritos] = useState(false)
   const [orden, setOrden] = useState(() => {
@@ -113,7 +124,7 @@ export default function Catalogo() {
     setCargando(true)
     try {
       const opcionOrden = OPCIONES_ORDEN.find((o) => o.valor === orden) || OPCIONES_ORDEN[0]
-      const [data, mapaPrestamos, mapaLecturasNueva] = await Promise.all([
+      const [data, mapaPrestamos, estadoLecturas] = await Promise.all([
         listarLibros({
           busqueda,
           genero,
@@ -126,19 +137,23 @@ export default function Catalogo() {
           ordenAsc: opcionOrden.ordenAsc,
         }),
         listarPrestamosActivosPorLibro(),
-        listarLecturasPorLibro(),
+        listarLecturasPorLibroConEstado(),
       ])
+      const mapaLecturasNueva = estadoLecturas.leidos
 
       let resultado = data
       if (estadoPrestamo === 'prestados') resultado = resultado.filter((l) => mapaPrestamos[l.id])
       if (estadoPrestamo === 'disponibles') resultado = resultado.filter((l) => !mapaPrestamos[l.id])
       if (estadoLectura === 'leidos') resultado = resultado.filter((l) => (mapaLecturasNueva[l.id]?.length || 0) > 0)
       if (estadoLectura === 'sinLeer') resultado = resultado.filter((l) => !(mapaLecturasNueva[l.id]?.length > 0))
+      if (estadoLectura === 'leyendo') resultado = resultado.filter((l) => (estadoLecturas.leyendo[l.id]?.length || 0) > 0)
       if (leidoPor) resultado = resultado.filter((l) => (mapaLecturasNueva[l.id] || []).includes(leidoPor))
 
       setLibros(resultado)
       setPrestamosPorLibro(mapaPrestamos)
       setMapaLecturas(mapaLecturasNueva)
+      setMapaLeyendo(estadoLecturas.leyendo)
+      setFilasLecturas(estadoLecturas.filas)
       setError(null)
     } catch (err) {
       console.error('cargar (Catalogo):', err)
@@ -180,7 +195,7 @@ export default function Catalogo() {
       quitar: () => setLeidoPor(''),
     },
     estadoLectura !== 'todos' && {
-      etiqueta: estadoLectura === 'leidos' ? 'Leídos' : 'Sin leer',
+      etiqueta: estadoLectura === 'leidos' ? 'Leídos' : estadoLectura === 'leyendo' ? 'Leyendo ahora' : 'Sin leer',
       quitar: () => setEstadoLectura('todos'),
     },
     estadoPrestamo !== 'todos' && {
@@ -209,6 +224,18 @@ export default function Catalogo() {
     setMenuAbiertoId((actual) => (actual === libroId ? null : libroId))
   }
 
+  // Vuelve a pedir quién leyó / está leyendo cada libro (sin recargar todo el catálogo).
+  async function recargarLecturas() {
+    try {
+      const estado = await listarLecturasPorLibroConEstado()
+      setMapaLecturas(estado.leidos)
+      setMapaLeyendo(estado.leyendo)
+      setFilasLecturas(estado.filas)
+    } catch (err) {
+      console.error('recargarLecturas (Catalogo):', err)
+    }
+  }
+
   // Solo tiene sentido como acción de un clic cuando hay exactamente un
   // perfil de lectura: ahí no hay ambigüedad sobre a quién marcar. Con 0 o
   // 2+ perfiles, esta acción no se muestra en el menú (ver MenuAccionesRapidas)
@@ -221,17 +248,47 @@ export default function Catalogo() {
     const yaLeido = (mapaLecturas[libro.id] || []).includes(perfil.id)
     try {
       if (yaLeido) {
+        // Quitar la lectura borra también sus sesiones del Reading Tracker:
+        // si las hay, se pide confirmación diciendo cuántas se pierden.
+        const fila = filasLecturas.find((f) => f.libro_id === libro.id && f.perfil_id === perfil.id)
+        const sesiones = fila ? await contarSesionesDeLectura(fila.id) : 0
+        if (sesiones > 0) {
+          setQuitarLectura({ libro, perfil, sesiones })
+          return
+        }
         await quitarLecturaDe(libro.id, perfil.id)
-        setMapaLecturas((prev) => ({ ...prev, [libro.id]: (prev[libro.id] || []).filter((id) => id !== perfil.id) }))
       } else {
         await marcarLeidoPor(libro.id, perfil.id)
-        setMapaLecturas((prev) => ({ ...prev, [libro.id]: [...(prev[libro.id] || []), perfil.id] }))
       }
+      await recargarLecturas()
       toast.success(yaLeido ? 'Marcado como no leído.' : 'Marcado como leído.')
     } catch (err) {
       console.error('handleMarcarLeido:', err)
       toast.error('No pudimos actualizar el estado de lectura.')
     }
+  }
+
+  async function confirmarQuitarLectura() {
+    const { libro, perfil } = quitarLectura
+    setQuitandoLectura(true)
+    try {
+      await quitarLecturaDe(libro.id, perfil.id)
+      setQuitarLectura(null)
+      await recargarLecturas()
+      toast.success('Marcado como no leído.')
+    } catch (err) {
+      console.error('confirmarQuitarLectura (Catalogo):', err)
+      toast.error('No pudimos actualizar el estado de lectura.')
+    } finally {
+      setQuitandoLectura(false)
+    }
+  }
+
+  function handleEmpezarLeer(e, libro) {
+    e.preventDefault()
+    e.stopPropagation()
+    setMenuAbiertoId(null)
+    setLibroAEmpezar(libro)
   }
 
   function handlePrestarRapido(e, libro) {
@@ -377,6 +434,7 @@ export default function Catalogo() {
           <select value={estadoLectura} onChange={(e) => setEstadoLectura(e.target.value)}>
             <option value="todos">Lectura: todos</option>
             <option value="leidos">Solo leídos</option>
+            <option value="leyendo">Leyendo ahora</option>
             <option value="sinLeer">Solo sin leer</option>
           </select>
           <select value={estadoPrestamo} onChange={(e) => setEstadoPrestamo(e.target.value)}>
@@ -444,7 +502,12 @@ export default function Catalogo() {
                 ) : (
                   <div className="sin-portada">Sin portada</div>
                 )}
-                {!(mapaLecturas[libro.id]?.length > 0) && <span className="badge-sin-leer">Sin leer</span>}
+                {!(mapaLecturas[libro.id]?.length > 0) &&
+                  (mapaLeyendo[libro.id]?.length > 0 ? (
+                    <span className="badge-sin-leer tk-leyendo">Leyendo</span>
+                  ) : (
+                    <span className="badge-sin-leer">Sin leer</span>
+                  ))}
                 {prestamosPorLibro[libro.id] && <span className="badge-prestado">Prestado</span>}
                 <button
                   type="button"
@@ -458,6 +521,8 @@ export default function Catalogo() {
                   libro={libro}
                   leidoPorMi={perfiles.length === 1 && (mapaLecturas[libro.id] || []).includes(perfiles[0].id)}
                   mostrarMarcarLeido={perfiles.length === 1}
+                  mostrarEmpezar={perfiles.length > 0}
+                  onEmpezarLeer={(e) => handleEmpezarLeer(e, libro)}
                   abierto={menuAbiertoId === libro.id}
                   prestado={!!prestamosPorLibro[libro.id]}
                   onAbrir={(e) => handleAbrirMenu(e, libro.id)}
@@ -490,10 +555,13 @@ export default function Catalogo() {
                 <div className="fila-libro-badges">
                   {(() => {
                     const cantidadLeyeron = mapaLecturas[libro.id]?.length || 0
+                    const leyendoAhora = cantidadLeyeron === 0 && mapaLeyendo[libro.id]?.length > 0
                     return (
-                      <span className={`estado-pill ${cantidadLeyeron > 0 ? 'leido' : ''}`}>
+                      <span className={`estado-pill ${cantidadLeyeron > 0 ? 'leido' : ''} ${leyendoAhora ? 'tk-leyendo' : ''}`}>
                         {cantidadLeyeron === 0
-                          ? 'Sin leer'
+                          ? leyendoAhora
+                            ? 'Leyendo'
+                            : 'Sin leer'
                           : perfiles.length > 1
                             ? `Leído (${cantidadLeyeron}/${perfiles.length})`
                             : 'Leído'}
@@ -508,6 +576,8 @@ export default function Catalogo() {
                 libro={libro}
                 leidoPorMi={perfiles.length === 1 && (mapaLecturas[libro.id] || []).includes(perfiles[0].id)}
                 mostrarMarcarLeido={perfiles.length === 1}
+                mostrarEmpezar={perfiles.length > 0}
+                onEmpezarLeer={(e) => handleEmpezarLeer(e, libro)}
                 abierto={menuAbiertoId === libro.id}
                 prestado={!!prestamosPorLibro[libro.id]}
                 onAbrir={(e) => handleAbrirMenu(e, libro.id)}
@@ -547,6 +617,33 @@ export default function Catalogo() {
         textoConfirmar="Prestar"
         loading={prestando}
       />
+
+      <ModalEmpezarLectura
+        abierto={!!libroAEmpezar}
+        libroInicial={libroAEmpezar}
+        perfiles={perfiles}
+        perfilId={elegirPerfilInicial(perfiles, almacenLocal().leer(CLAVE_PERFIL_TRACKER))}
+        permitirElegirPerfil
+        lecturas={filasLecturas.filter((f) => f.libro_id === libroAEmpezar?.id)}
+        hoy={fechaLocalISO()}
+        onCerrar={() => setLibroAEmpezar(null)}
+        onCreada={recargarLecturas}
+      />
+
+      <ModalConfirmacion
+        abierto={!!quitarLectura}
+        titulo="Marcar como no leído"
+        descripcion={
+          quitarLectura
+            ? `Si "${quitarLectura.libro.titulo}" deja de figurar como leído se borran también sus ${quitarLectura.sesiones} ${quitarLectura.sesiones === 1 ? 'sesión' : 'sesiones'} del Reading Tracker, la puntuación y la reseña. Esto no se puede deshacer.`
+            : ''
+        }
+        textoConfirmar="Marcar como no leído"
+        variante="danger"
+        loading={quitandoLectura}
+        onCancelar={() => setQuitarLectura(null)}
+        onConfirmar={confirmarQuitarLectura}
+      />
     </div>
   )
 }
@@ -554,6 +651,8 @@ export default function Catalogo() {
 function MenuAccionesRapidas({
   leidoPorMi,
   mostrarMarcarLeido,
+  mostrarEmpezar,
+  onEmpezarLeer,
   abierto,
   prestado,
   onAbrir,
@@ -567,6 +666,11 @@ function MenuAccionesRapidas({
       <button type="button" className="boton-kebab" onClick={onAbrir} aria-label="Más acciones">⋯</button>
       {abierto && (
         <div className="menu-desplegable">
+          {mostrarEmpezar && (
+            <button type="button" onClick={onEmpezarLeer}>
+              Empezar a leer
+            </button>
+          )}
           {mostrarMarcarLeido && (
             <button type="button" onClick={onMarcarLeido}>
               {leidoPorMi ? 'Marcar como no leído' : 'Marcar como leído'}

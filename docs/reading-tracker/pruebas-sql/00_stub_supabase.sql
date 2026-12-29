@@ -12,8 +12,13 @@ create table if not exists auth.users (
   email text,
   created_at timestamptz not null default now()
 );
+-- Igual que Supabase: toma el usuario del JWT. Acepta tanto el claim suelto
+-- (lo usan las pruebas SQL) como el JSON `request.jwt.claims` (lo setea PostgREST).
 create or replace function auth.uid() returns uuid language sql stable as
-$$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+$$ select coalesce(
+     nullif(current_setting('request.jwt.claim.sub', true), ''),
+     nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub'
+   )::uuid $$;
 
 grant usage on schema auth to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;

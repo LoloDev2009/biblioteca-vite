@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listarPerfiles } from '../lib/perfiles'
 import { listarLecturasDeLibro, marcarLeidoPor, quitarLecturaDe, actualizarLectura } from '../lib/lecturas'
+import { contarSesionesDeLectura } from '../lib/seguimiento'
+import { calcularProgreso } from '../lib/trackerCalculos.js'
 import { toast } from '../lib/toast'
+import '../tracker.css'
 import ModalConfirmacion from './ModalConfirmacion.jsx'
 import ErrorState from './ErrorState.jsx'
 import { LoadingSeccion } from './Loading.jsx'
@@ -14,6 +17,7 @@ export default function LecturasLibro({ libroId }) {
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [perfilAQuitar, setPerfilAQuitar] = useState(null)
+  const [sesionesAQuitar, setSesionesAQuitar] = useState(0)
   const [quitando, setQuitando] = useState(false)
 
   useEffect(() => {
@@ -48,8 +52,18 @@ export default function LecturasLibro({ libroId }) {
     }
   }
 
-  function handleQuitar(perfil) {
+  // Quitar la lectura borra también sus sesiones del Reading Tracker: se cuenta
+  // cuántas son para avisarlo antes de confirmar.
+  async function handleQuitar(perfil) {
     setExpandidoId(null)
+    const lectura = lecturas.find((l) => l.perfil_id === perfil.id)
+    let sesiones = 0
+    try {
+      sesiones = lectura ? await contarSesionesDeLectura(lectura.id) : 0
+    } catch (err) {
+      console.error('handleQuitar (LecturasLibro):', err)
+    }
+    setSesionesAQuitar(sesiones)
     setPerfilAQuitar(perfil)
   }
 
@@ -84,31 +98,50 @@ export default function LecturasLibro({ libroId }) {
     )
   }
 
+  // "Leyó" = terminó el libro. Las lecturas en curso o agendadas se muestran
+  // aparte (ver chips) y no cuentan como leídas.
+  const terminadas = lecturas.filter((l) => l.estado === 'terminado')
+
   return (
     <div className="lecturas-libro">
       <h3>¿Quién lo leyó?</h3>
       <p className="resumen-lecturas">
-        {lecturas.length === 0
+        {terminadas.length === 0
           ? 'Todavía nadie lo leyó.'
-          : lecturas.length === perfiles.length
+          : terminadas.length === perfiles.length
             ? 'Todos lo leyeron.'
-            : `${lecturas.length} de ${perfiles.length} perfiles lo leyeron.`}
+            : `${terminadas.length} de ${perfiles.length} perfiles lo leyeron.`}
       </p>
       <div className="chips-lecturas">
         {perfiles.map((perfil) => {
           const lectura = lecturas.find((l) => l.perfil_id === perfil.id)
+          const terminada = lectura?.estado === 'terminado'
+
+          // Lo está leyendo ahora: enlace a su seguimiento en el Reading Tracker.
+          if (lectura?.estado === 'leyendo') {
+            const progreso = calcularProgreso(lectura.pagina_actual, lectura.libros?.paginas ?? null)
+            return (
+              <div key={perfil.id} className="chip-lectura-wrap">
+                <Link to={`/lecturas/${lectura.id}`} className="chip-lectura tk-en-curso" title="Ver el seguimiento de esta lectura">
+                  📖 {perfil.nombre}
+                  {progreso != null ? ` · ${progreso} %` : ' · leyendo'}
+                </Link>
+              </div>
+            )
+          }
+
           return (
             <div key={perfil.id} className="chip-lectura-wrap">
               <button
                 type="button"
-                className={`chip-lectura ${lectura ? 'activa' : ''}`}
+                className={`chip-lectura ${terminada ? 'activa' : ''}`}
                 onClick={() =>
-                  lectura ? setExpandidoId(expandidoId === perfil.id ? null : perfil.id) : handleMarcar(perfil.id)
+                  terminada ? setExpandidoId(expandidoId === perfil.id ? null : perfil.id) : handleMarcar(perfil.id)
                 }
               >
-                {lectura ? '✓ ' : '+ '}{perfil.nombre}
+                {terminada ? '✓ ' : '+ '}{perfil.nombre}
               </button>
-              {lectura && expandidoId === perfil.id && (
+              {terminada && expandidoId === perfil.id && (
                 <FormLectura lectura={lectura} onGuardado={cargar} onQuitar={() => handleQuitar(perfil)} />
               )}
             </div>
@@ -119,7 +152,11 @@ export default function LecturasLibro({ libroId }) {
       <ModalConfirmacion
         abierto={!!perfilAQuitar}
         titulo="Quitar lectura"
-        descripcion="¿Quitar esta lectura? Si tenía puntuación o reseña propia, también se borran."
+        descripcion={`¿Quitar esta lectura? Si tenía puntuación o reseña propia, también se borran.${
+          sesionesAQuitar > 0
+            ? ` Y se borran sus ${sesionesAQuitar} ${sesionesAQuitar === 1 ? 'sesión' : 'sesiones'} del Reading Tracker.`
+            : ''
+        }`}
         textoConfirmar="Quitar"
         variante="danger"
         loading={quitando}

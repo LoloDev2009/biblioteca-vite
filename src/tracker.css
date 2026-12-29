@@ -1,0 +1,361 @@
+/* ============================================
+   Reading Tracker — estilos propios del módulo.
+   Todas las clases llevan el prefijo `tk-` y usan las variables de color,
+   sombra y radio del :root de index.css, así que se ven igual que el resto
+   de Mi Biblioteca y no pueden pisar ninguna regla existente.
+   Se reutilizan además las clases ya existentes: .metrica-card, .grid-metricas,
+   .barra-fondo/.barra-relleno, .barra-ranking, .grid-rankings/.ranking-bloque,
+   .chip-filtro, .estado-pill, .btn-secundario, .btn-danger, .btn-eliminar,
+   .modal-overlay/.modal-caja/.modal-acciones, .empty-state, .error-state.
+   ============================================ */
+
+.tk-pagina { max-width: 1100px; }
+.tk-pagina h2 { color: var(--madera-oscura); margin-bottom: 0.2rem; }
+
+.tk-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Encabezado ---------- */
+.tk-encabezado {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;
+}
+.tk-subtitulo { margin: 0; color: var(--tinta-suave); font-size: 0.94rem; }
+.tk-selector-perfil { display: flex; flex-direction: column; gap: 0.25rem; min-width: 200px; }
+.tk-selector-etiqueta { font-size: 0.78rem; font-weight: 600; color: var(--tinta-suave); }
+.tk-pagina select, .tk-pagina input[type='number'], .tk-pagina input[type='date'], .tk-pagina input[type='search'], .tk-pagina textarea,
+.tk-modal select, .tk-modal input[type='number'], .tk-modal input[type='date'], .tk-modal input[type='search'], .tk-modal textarea {
+  font: inherit; color: var(--tinta); padding: 0.6rem 0.8rem; width: 100%;
+  border: 1px solid var(--borde-fuerte); border-radius: var(--radio-chico); background: var(--papel);
+}
+.tk-pagina textarea, .tk-modal textarea { resize: vertical; }
+.tk-pagina select:focus, .tk-pagina input:focus, .tk-pagina textarea:focus,
+.tk-modal select:focus, .tk-modal input:focus, .tk-modal textarea:focus {
+  border-color: var(--petroleo); outline: none; box-shadow: 0 0 0 3px var(--petroleo-tenue);
+}
+
+.tk-acciones-principales { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+
+/* ---------- Bloques y paneles ---------- */
+.tk-seccion { margin-bottom: 1.8rem; }
+.tk-seccion > h3 { color: var(--madera-oscura); font-size: 1.1rem; margin-bottom: 0.8rem; }
+.tk-panel {
+  background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio);
+  padding: 1.2rem; box-shadow: var(--sombra-sm); margin-bottom: 1.8rem;
+}
+.tk-panel > h3, .tk-panel-cabecera h3 { color: var(--petroleo-oscuro); font-size: 1.02rem; margin-bottom: 0.8rem; }
+.tk-panel-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+.tk-panel-cabecera h3 { margin-bottom: 0.4rem; }
+.tk-grid-superior { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; align-items: stretch; margin-bottom: 1.8rem; }
+.tk-grid-superior > .tk-panel { margin-bottom: 0; }
+.tk-grid-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.tk-metrica-detalle { font-size: 0.74rem; color: var(--tinta-tenue); }
+.tk-ver-mas { margin-top: 0.8rem; }
+
+/* ---------- Botones propios ---------- */
+.tk-btn-chico { font-size: 0.84rem; padding: 0.5rem 0.85rem; }
+.tk-btn-icono { padding: 0.35rem 0.75rem; font-size: 1.1rem; line-height: 1; }
+.tk-btn-grande { font-size: 1.05rem; padding: 0.95rem 1.4rem; min-height: 54px; width: 100%; border-radius: var(--radio); }
+.tk-btn-finalizar { background: var(--oliva); }
+.tk-btn-finalizar:hover { background: var(--oliva-oscuro); }
+.tk-btn-terminar { background: var(--oliva); }
+.tk-btn-terminar:hover { background: var(--oliva-oscuro); }
+.tk-btn-texto {
+  background: transparent; color: var(--petroleo); padding: 0.25rem 0.1rem; font-size: 0.86rem;
+  font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+}
+.tk-btn-texto:hover { background: transparent; color: var(--petroleo-oscuro); }
+.tk-btn-texto-peligro { color: var(--alerta); }
+.tk-btn-texto-peligro:hover { color: var(--alerta-oscuro); background: transparent; }
+
+/* ---------- Formularios ---------- */
+.tk-campo { display: flex; flex-direction: column; gap: 0.3rem; margin: 0 0 0.9rem; border: 0; padding: 0; min-width: 0; }
+.tk-campo-etiqueta { font-size: 0.86rem; font-weight: 600; color: var(--tinta-suave); padding: 0; }
+.tk-campo-ayuda { font-size: 0.78rem; color: var(--tinta-tenue); }
+.tk-campo-error { font-size: 0.82rem; color: var(--alerta); font-weight: 500; }
+.tk-campo-con-error input, .tk-campo-con-error select, .tk-campo-con-error textarea { border-color: var(--alerta) !important; }
+.tk-fila-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.tk-campo-corto { display: flex; align-items: center; gap: 0.45rem; font-size: 0.9rem; color: var(--tinta-suave); }
+.tk-ayuda-suelta { margin: -0.4rem 0 0.9rem; font-size: 0.78rem; color: var(--tinta-tenue); }
+.tk-vista-previa {
+  margin: 0 0 0.9rem; padding: 0.6rem 0.8rem; background: var(--petroleo-tenue);
+  color: var(--petroleo-oscuro); border-radius: var(--radio-chico); font-size: 0.9rem; font-weight: 600;
+}
+.tk-opciones { flex-direction: row; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.tk-opciones .tk-campo-etiqueta { width: 100%; }
+.tk-radio-oculto { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tk-opciones .chip-filtro { position: relative; cursor: pointer; }
+.tk-opciones .chip-filtro:focus-within { outline: 2px solid var(--petroleo); outline-offset: 2px; }
+.tk-aviso {
+  margin: 0 0 0.9rem; padding: 0.65rem 0.85rem; background: #fbeecb; color: #6f5416;
+  border-radius: var(--radio-chico); font-size: 0.86rem; line-height: 1.4;
+}
+.tk-aviso a { color: inherit; font-weight: 600; }
+.tk-aviso-error { background: var(--alerta-tenue); color: var(--alerta-oscuro); }
+.tk-aviso-error p { margin: 0 0 0.5rem; }
+
+/* ---------- Modales ---------- */
+.tk-modal { max-width: 460px; }
+.tk-modal-ancho { max-width: 560px; }
+.tk-modal-desc { margin: 0 0 1rem; color: var(--tinta-suave); font-size: 0.92rem; line-height: 1.4; }
+.tk-libro-elegido {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.5rem;
+  padding: 0.7rem 0.85rem; margin-bottom: 1rem; background: var(--crema); border-radius: var(--radio-chico);
+}
+.tk-selector-libros { list-style: none; margin: 0 0 0.6rem; padding: 0; max-height: 46vh; overflow-y: auto; border: 1px solid var(--borde); border-radius: var(--radio-chico); }
+.tk-selector-libros li + li { border-top: 1px solid var(--borde); }
+.tk-libro-opcion {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; text-align: left;
+  background: var(--papel); color: var(--tinta); padding: 0.7rem 0.85rem; border-radius: 0; font-weight: 400;
+}
+.tk-libro-opcion:hover { background: var(--crema); }
+.tk-resumen-sesion { margin: 0 0 1rem; line-height: 1.5; color: var(--tinta-suave); font-size: 0.94rem; }
+.tk-resumen-sesion strong { color: var(--tinta); }
+
+/* ---------- Tarjeta de lectura ---------- */
+.tk-tarjeta-lectura {
+  display: flex; gap: 0.9rem; background: var(--papel); border: 1px solid var(--borde);
+  border-radius: var(--radio); padding: 0.9rem; box-shadow: var(--sombra-sm);
+}
+.tk-tarjeta-portada { flex: 0 0 auto; text-decoration: none; }
+.tk-tarjeta-cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.tk-tarjeta-titulo { display: flex; flex-direction: column; }
+.tk-tarjeta-titulo a { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 1.02rem; color: var(--tinta); text-decoration: none; line-height: 1.25; }
+.tk-tarjeta-titulo a:hover { color: var(--petroleo); }
+.tk-tarjeta-autor { font-size: 0.82rem; color: var(--tinta-suave); }
+.tk-tarjeta-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.tk-tarjeta-progreso { margin: 0; font-size: 0.84rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.tk-tarjeta-detalle { margin: 0; font-size: 0.78rem; color: var(--tinta-tenue); }
+.tk-tarjeta-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.2rem; }
+.tk-barra-progreso { height: 9px; }
+.tk-barra-cumplida .barra-relleno { background: linear-gradient(90deg, var(--oliva), var(--oliva-oscuro)); }
+.tk-chip-info {
+  font-size: 0.7rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 999px;
+  background: var(--crema-sidebar); color: var(--tinta-suave);
+}
+.tk-chip-activo { background: var(--petroleo-tenue); color: var(--petroleo-oscuro); }
+.tk-estado-leyendo { background: var(--petroleo-tenue); color: var(--petroleo-oscuro); }
+.tk-estado-terminado { background: var(--oliva-tenue); color: var(--oliva-oscuro); }
+.tk-estado-por_leer { background: var(--crema-sidebar); color: var(--tinta-suave); }
+
+/* ---------- Portadas ---------- */
+.tk-portada { object-fit: cover; border-radius: var(--radio-chico); box-shadow: var(--sombra-sm); background: var(--crema-sidebar); display: block; }
+.tk-portada-mini { width: 38px; height: 56px; }
+.tk-portada-media { width: 74px; height: 110px; }
+.tk-portada-grande { width: 150px; height: 224px; }
+.tk-portada-vacia {
+  display: flex; align-items: center; justify-content: center; color: var(--madera);
+  font-family: 'Fraunces', Georgia, serif; font-weight: 600; border: 1px solid var(--borde);
+}
+.tk-portada-mini.tk-portada-vacia { font-size: 1.1rem; }
+.tk-portada-media.tk-portada-vacia { font-size: 1.8rem; }
+.tk-portada-grande.tk-portada-vacia { font-size: 3rem; }
+
+/* ---------- Listas compactas ---------- */
+.tk-lista-compacta { list-style: none; margin: 0; padding: 0; background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio); box-shadow: var(--sombra-sm); }
+.tk-fila-compacta { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; padding: 0.6rem 0.9rem; }
+.tk-fila-compacta + .tk-fila-compacta { border-top: 1px solid var(--borde); }
+.tk-fila-enlace { display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex: 1; text-decoration: none; color: inherit; }
+.tk-fila-texto { display: flex; flex-direction: column; min-width: 0; }
+.tk-fila-titulo { font-weight: 600; font-size: 0.93rem; color: var(--tinta); overflow: hidden; text-overflow: ellipsis; }
+.tk-fila-sub { font-size: 0.78rem; color: var(--tinta-suave); }
+.tk-fila-accion { flex: 0 0 auto; }
+
+/* ---------- Cronómetro ---------- */
+.tk-cronometro { display: flex; flex-direction: column; gap: 0.7rem; }
+.tk-cronometro h3 { margin-bottom: 0; }
+.tk-crono-reloj {
+  font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 3.4rem; line-height: 1.1;
+  text-align: center; color: var(--petroleo-oscuro); font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  padding: 0.4rem 0;
+}
+.tk-crono-reloj-quieto { color: var(--tinta-tenue); }
+.tk-crono-reloj-pausa { color: var(--madera); animation: tk-parpadeo 1.6s ease-in-out infinite; }
+@keyframes tk-parpadeo { 50% { opacity: 0.55; } }
+.tk-crono-libro { margin: 0; text-align: center; }
+.tk-crono-detalle { margin: 0; text-align: center; font-size: 0.84rem; color: var(--tinta-suave); }
+.tk-crono-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+.tk-cronometro-activo { border-color: var(--petroleo); box-shadow: 0 0 0 3px var(--petroleo-tenue), var(--sombra-sm); }
+.tk-cronometro-activo .tk-btn-texto { align-self: center; }
+
+/* ---------- Sesiones pendientes ---------- */
+.tk-pendientes { background: var(--alerta-tenue); border: 1px solid var(--alerta); border-radius: var(--radio); padding: 1rem 1.2rem; margin-bottom: 1.4rem; }
+.tk-pendientes h3 { color: var(--alerta-oscuro); font-size: 1rem; margin-bottom: 0.3rem; }
+.tk-pendientes p { margin: 0 0 0.6rem; font-size: 0.88rem; color: var(--tinta-suave); }
+.tk-pendientes ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.tk-pendientes li { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; flex-wrap: wrap; font-size: 0.88rem; }
+.tk-pendiente-acciones { display: flex; gap: 0.5rem; }
+
+/* ---------- Objetivo diario ---------- */
+.tk-objetivo-cifras { margin: 0 0 0.5rem; }
+.tk-objetivo-valor { font-family: 'Fraunces', Georgia, serif; font-size: 2.6rem; font-weight: 600; color: var(--petroleo-oscuro); line-height: 1; }
+.tk-objetivo-meta { font-size: 1rem; color: var(--tinta-suave); }
+.tk-objetivo-estado { margin: 0.5rem 0 1rem; font-size: 0.9rem; color: var(--tinta-suave); }
+.tk-objetivo-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1rem; margin: 0; }
+.tk-objetivo-datos dt { font-size: 0.76rem; color: var(--tinta-suave); }
+.tk-objetivo-datos dd { margin: 0; font-weight: 600; color: var(--tinta); font-variant-numeric: tabular-nums; }
+
+/* ---------- Período / gráficos ---------- */
+.tk-controles-periodo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.6rem; }
+.tk-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tk-selects-periodo { display: flex; gap: 0.5rem; }
+.tk-selects-periodo select { width: auto; text-transform: capitalize; }
+.tk-periodo-titulo { margin: 0.6rem 0 1rem; font-size: 1rem; color: var(--madera-oscura); text-transform: capitalize; }
+.tk-delta { font-size: 0.76rem; font-weight: 600; }
+.tk-delta-sube { color: var(--oliva-oscuro); }
+.tk-delta-baja { color: var(--alerta); }
+.tk-delta-igual { color: var(--tinta-tenue); }
+.tk-grafico-bloque { margin: 0.4rem 0 1.4rem; }
+.tk-grafico-cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.6rem; }
+.tk-grafico-cabecera h4 { margin: 0; font-size: 0.98rem; color: var(--petroleo-oscuro); }
+.tk-grafico { display: flex; align-items: stretch; gap: 0.35rem; height: 190px; padding-top: 0.5rem; }
+.tk-grafico-compacto { height: 150px; gap: 0.2rem; }
+.tk-barra-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; }
+.tk-barra-valor { height: 1.1em; font-size: 0.68rem; color: var(--tinta-suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-barra-pilar { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.tk-barra { width: 100%; max-width: 38px; min-height: 0; background: linear-gradient(180deg, var(--petroleo), var(--oliva)); border-radius: 4px 4px 0 0; transition: height 0.4s ease; }
+.tk-barra-cero { background: var(--crema-sidebar); height: 3px !important; border-radius: 2px; }
+.tk-barra-etiqueta { height: 1.1em; font-size: 0.7rem; color: var(--tinta-suave); white-space: nowrap; }
+.tk-extras { margin: 1.2rem 0; }
+.tk-dato-suelto { margin: 0.7rem 0 0; font-size: 0.88rem; color: var(--tinta-suave); text-transform: none; }
+.tk-datos-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem 1.2rem; margin: 0; }
+.tk-datos-extra dt { font-size: 0.76rem; color: var(--tinta-suave); }
+.tk-datos-extra dd { margin: 0.1rem 0 0; font-weight: 600; font-size: 0.92rem; }
+
+/* ---------- Calendario ---------- */
+.tk-calendario { --tk-celda: 13px; }
+.tk-selector-anio { display: flex; align-items: center; gap: 0.6rem; }
+.tk-cal-resumen { margin: 0 0 0.8rem; font-size: 0.86rem; color: var(--tinta-suave); }
+.tk-cal-cuerpo { display: flex; gap: 0.45rem; align-items: flex-start; }
+.tk-cal-dias { display: grid; grid-template-rows: repeat(7, var(--tk-celda)); gap: 3px; margin-top: calc(1.3rem + 3px); font-size: 0.66rem; color: var(--tinta-suave); line-height: var(--tk-celda); }
+.tk-cal-scroll { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 0.5rem; }
+.tk-cal-meses { display: grid; gap: 3px; height: 1.3rem; font-size: 0.7rem; color: var(--tinta-suave); width: max-content; }
+.tk-cal-meses span { white-space: nowrap; }
+.tk-cal-grid { display: grid; grid-template-rows: repeat(7, var(--tk-celda)); gap: 3px; width: max-content; }
+.tk-cal-dia {
+  width: var(--tk-celda); height: var(--tk-celda); padding: 0; border: 1px solid transparent; border-radius: 3px;
+  background: var(--crema-sidebar); position: relative; transition: transform 0.1s ease;
+}
+.tk-cal-dia:hover { background: var(--crema-sidebar); transform: scale(1.25); z-index: 1; }
+.tk-cal-vacio { width: var(--tk-celda); height: var(--tk-celda); }
+.tk-nivel-0 { background: var(--crema-sidebar); }
+.tk-nivel-1 { background: #cfdcc9; }
+.tk-nivel-2 { background: #9fbd9f; }
+.tk-nivel-3 { background: #5f8f86; }
+.tk-nivel-4 { background: var(--petroleo-oscuro); }
+.tk-nivel-1:hover { background: #cfdcc9; } .tk-nivel-2:hover { background: #9fbd9f; }
+.tk-nivel-3:hover { background: #5f8f86; } .tk-nivel-4:hover { background: var(--petroleo-oscuro); }
+.tk-cumplido::after { content: ''; position: absolute; right: 1px; bottom: 1px; width: 4px; height: 4px; border-radius: 50%; background: #e0a63a; border: 1px solid var(--papel); }
+.tk-hoy { border-color: var(--madera-oscura); }
+.tk-seleccionado { outline: 2px solid var(--petroleo); outline-offset: 1px; z-index: 2; }
+.tk-cal-leyenda { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; font-size: 0.72rem; color: var(--tinta-suave); }
+.tk-cal-muestra { display: inline-block; vertical-align: middle; cursor: default; pointer-events: none; }
+.tk-cal-muestra-meta { margin-left: 0.8rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+.tk-cal-detalle { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
+.tk-cal-detalle h4 { margin: 0 0 0.6rem; font-size: 0.98rem; color: var(--madera-oscura); text-transform: capitalize; }
+
+/* ---------- Sesiones ---------- */
+.tk-lista-sesiones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.tk-sesion { background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio-chico); padding: 0.7rem 0.9rem; }
+.tk-cal-detalle .tk-sesion { background: var(--crema); }
+.tk-sesion-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.tk-sesion-fecha { font-weight: 600; font-size: 0.92rem; }
+.tk-sesion-fecha a { color: var(--petroleo-oscuro); text-decoration: none; }
+.tk-sesion-fecha a:hover { text-decoration: underline; }
+.tk-sesion-sub { font-weight: 400; font-size: 0.8rem; color: var(--tinta-suave); }
+.tk-sesion-acciones { display: flex; gap: 0.8rem; }
+.tk-sesion-datos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.1rem; margin-top: 0.3rem; font-size: 0.86rem; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.tk-sesion-notas { margin: 0.5rem 0 0; font-size: 0.86rem; color: var(--tinta-suave); white-space: pre-wrap; border-left: 3px solid var(--borde-fuerte); padding-left: 0.7rem; }
+
+/* ---------- Detalle ---------- */
+.tk-migas { margin: 0 0 0.8rem; font-size: 0.88rem; }
+.tk-migas a { color: var(--petroleo); text-decoration: none; font-weight: 600; }
+.tk-detalle-cabecera { display: flex; gap: 1.4rem; margin-bottom: 1.4rem; align-items: flex-start; }
+.tk-detalle-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.tk-detalle-info h2 { margin: 0; }
+.tk-detalle-autor { margin: 0; color: var(--tinta-suave); }
+.tk-formato select { width: auto; padding: 0.3rem 0.6rem; font-size: 0.82rem; }
+.tk-fechas { display: flex; gap: 1.6rem; margin: 0; }
+.tk-fechas dt { font-size: 0.76rem; color: var(--tinta-suave); }
+.tk-fechas dd { margin: 0; font-weight: 600; }
+.tk-enlace-libro { margin: 0; font-size: 0.86rem; }
+.tk-enlace-libro a { color: var(--petroleo); }
+.tk-form-progreso { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; margin: 0.9rem 0; }
+.tk-form-progreso .tk-campo { margin: 0; flex: 1 1 180px; max-width: 260px; }
+.tk-acciones-detalle { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+.tk-notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.8rem; }
+.tk-notas li { background: var(--papel); border: 1px solid var(--borde); border-radius: var(--radio-chico); padding: 0.7rem 0.9rem; }
+.tk-notas p { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.92rem; }
+.tk-zona-peligro { padding-top: 1rem; border-top: 1px solid var(--borde); }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 999px) {
+  .tk-grid-superior { grid-template-columns: 1fr; }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 699px) {
+  .tk-encabezado { align-items: stretch; }
+  .tk-selector-perfil { width: 100%; }
+  .tk-acciones-principales > button { flex: 1 1 140px; }
+  /* Controles cómodos para el pulgar; inputs de 16px para que iOS no haga zoom. */
+  .tk-pagina button, .tk-modal button { min-height: 44px; }
+  .tk-pagina .tk-btn-texto, .tk-modal .tk-btn-texto { min-height: 0; }
+  .tk-pagina .tk-cal-dia { min-height: 0; }
+  .tk-pagina select, .tk-pagina input, .tk-pagina textarea,
+  .tk-modal select, .tk-modal input, .tk-modal textarea { font-size: 16px; min-height: 44px; }
+  .tk-grid-tarjetas { grid-template-columns: 1fr; }
+  .tk-tarjeta-acciones > button { flex: 1 1 120px; }
+  .tk-crono-reloj { font-size: 3rem; }
+  .tk-crono-botones { grid-template-columns: 1fr; }
+  .tk-fila-campos { gap: 0.6rem; }
+  .tk-detalle-cabecera { flex-direction: column; align-items: center; text-align: center; }
+  .tk-detalle-info { align-items: center; }
+  .tk-fechas { justify-content: center; }
+  .tk-form-progreso .tk-campo { max-width: none; }
+  .tk-form-progreso button { width: 100%; }
+  .tk-acciones-detalle > button { flex: 1 1 100%; }
+  .tk-grafico { height: 160px; }
+  .tk-barra-valor { font-size: 0.6rem; }
+  .tk-calendario { --tk-celda: 12px; }
+  .tk-pendientes li { flex-direction: column; align-items: flex-start; }
+  .tk-pendiente-acciones { width: 100%; }
+  .tk-pendiente-acciones button { flex: 1; }
+  .tk-selects-periodo { width: 100%; }
+  .tk-selects-periodo select { flex: 1; }
+  .tk-selector-libros { max-height: 52vh; }
+  .tk-libro-opcion { min-height: 56px; }
+}
+
+@media (max-width: 480px) {
+  .tk-objetivo-valor { font-size: 2.2rem; }
+  .tk-portada-grande { width: 120px; height: 180px; }
+  .tk-tarjeta-lectura { padding: 0.75rem; gap: 0.7rem; }
+  .tk-portada-media { width: 62px; height: 92px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-crono-reloj-pausa { animation: none; }
+  .tk-barra, .tk-cal-dia { transition: none; }
+}
+
+/* ---------- Integración con el resto de la app ---------- */
+/* Indicador del cronómetro en el menú lateral */
+.tk-nav-crono {
+  display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.45rem; border-radius: 999px;
+  font-size: 0.72rem; font-weight: 600; font-variant-numeric: tabular-nums;
+  background: var(--petroleo-tenue); color: var(--petroleo-oscuro);
+}
+.tk-nav-crono-pausa { background: var(--crema-sidebar); color: var(--tinta-suave); }
+
+/* Catálogo: libro que alguien está leyendo ahora (reemplaza a «Sin leer», misma posición) */
+.badge-sin-leer.tk-leyendo { background: var(--petroleo); color: #fff; }
+.estado-pill.tk-leyendo { background: var(--petroleo-tenue); color: var(--petroleo-oscuro); }
+
+/* Ficha del libro: perfil que lo está leyendo (enlace al tracker) */
+.chip-lectura.tk-en-curso {
+  display: inline-block; text-decoration: none; background: var(--petroleo-tenue);
+  color: var(--petroleo-oscuro); border-color: var(--petroleo);
+}
